@@ -2,7 +2,19 @@
   "name": "agent-prompts",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
-  "scripts": { "start": "node main.ts", "test": "node --test test.mjs" },
-  "dependencies": { "@teleonomy/sdk": "0.1.0" }
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node main.ts",
+    "test": "node --test test.mjs",
+    "typecheck": "tsc --noEmit --strict --target es2022 --module nodenext --types node main.ts"
+  },
+  "dependencies": {
+    "@teleonomy/sdk": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
 }
