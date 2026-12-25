@@ -18,7 +18,7 @@ jobs:
       - name: Type-check and test with the published SDK
         run: |
           set -euo pipefail
-          for app in machine-per-user agent-prompts; do
+          for app in machine-per-user agent-prompts slack-teammate; do
             (
               cd "$app"
               npm ci --ignore-scripts
