@@ -12,29 +12,17 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/checkout@v5
-        with:
-          repository: teleonomy/typescript
-          ref: 5148b8c751901c2621673080d6ffbd148372db23
-          path: sdk
-          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Build the pinned SDK package
-        working-directory: sdk
-        run: |
-          npm ci --ignore-scripts
-          npm pack
-      - name: Check the applications as external consumers
+      - name: Type-check and test with the published SDK
         run: |
           set -euo pipefail
-          sdk="$PWD/sdk"
           for app in machine-per-user agent-prompts; do
             (
               cd "$app"
-              npm install --ignore-scripts --no-save "$sdk"/teleonomy-sdk-*.tgz
-              "$sdk/node_modules/.bin/tsc" --noEmit --strict --target es2022 --module nodenext --typeRoots "$sdk/node_modules/@types" --types node main.ts
+              npm ci --ignore-scripts
+              npm run typecheck
               npm test
             )
           done

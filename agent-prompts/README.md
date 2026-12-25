@@ -2,7 +2,7 @@
 
 Run one of two prompts with an existing managed identity. The program prepends the instructions to the supplied text and queues one new session through the public SDK. It leaves the agent's saved configuration unchanged.
 
-Use Node.js 22.18 or newer. From this folder, install the release candidate with `npm install --no-save /path/to/teleonomy-sdk-0.1.0.tgz`. Choose a project with an active managed identity, a machine and a signed-in coding agent. Set `TELEONOMY_PROJECT`, `TELEONOMY_IDENTITY` and a project-scoped `TELEONOMY_TOKEN` in your environment. Set `TELEONOMY_HARNESS=claude` for Claude Code. The default is Codex.
+Use Node.js 22.18 or newer. From this folder, install the pinned dependencies with `npm ci`. Choose a project with an active managed identity, a machine and a signed-in coding agent. Set `TELEONOMY_PROJECT`, `TELEONOMY_IDENTITY` and a project-scoped `TELEONOMY_TOKEN` in your environment. Set `TELEONOMY_HARNESS=claude` for Claude Code. The default is Codex.
 
 ```sh
 npm start -- preview reviewer changes.diff
@@ -20,5 +20,3 @@ Run `npm test` for an offline test with a local HTTP server.
 ### Read a response
 
 Run the printed `npm start -- result TURN_NAME` command with the same project and identity. It reads the turn once and prints JSON with the status, any output and the truncation flag when present. Repeat the read while the agent is working. Keep the output private. The command does not send another message.
-
-See [Build the SDK](../README.md#build-the-sdk-for-these-examples) for the exact package revision and install commands.
