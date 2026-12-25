@@ -1,0 +1,23 @@
+{
+  "name": "slack-teammate",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node main.ts",
+    "test": "node --test test.mjs",
+    "typecheck": "tsc --noEmit --strict --target es2022 --module nodenext --allowImportingTsExtensions --types node main.ts",
+    "test:staging": "node --test staging.test.mjs"
+  },
+  "dependencies": {
+    "@slack/socket-mode": "3.2.1",
+    "@slack/web-api": "8.10.0",
+    "@teleonomy/sdk": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
+}
