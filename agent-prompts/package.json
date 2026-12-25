@@ -1,0 +1,8 @@
+{
+  "name": "agent-prompts",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": { "start": "node main.ts", "test": "node --test test.mjs" },
+  "dependencies": { "@teleonomy/sdk": "0.1.0" }
+}
