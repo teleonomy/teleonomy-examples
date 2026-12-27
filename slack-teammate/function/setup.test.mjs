@@ -95,6 +95,7 @@ function fixture(failure=''){
           methods:['POST'],paths:['/chat.postMessage','/agents.sessions.setStatus','/reactions.add','/reactions.remove']},
           {action:'ACTION_USE',effect:'EFFECT_ALLOW',credential:bot,methods:['GET'],paths:['/conversations.replies']}])
         s.access={...s.access,...data,etag:'next'}
+        if(failure==='sorted-access')s.access.statements.reverse().forEach(rule=>rule.paths?.sort())
         if(failure==='lost-access')throw Error('ambiguous')
         return ok(s.access)
       case 'GET '+p+'/functions':return ok({functions:s.fn?[s.fn]:[]})
@@ -178,4 +179,30 @@ test('cancel, retry, resume OAuth and reject replay',async t=>{
     await assert.rejects(start({}))
     assert.equal(readFileSync(file,'utf8'),value)
   }
+})
+
+test('server order of rules and paths does not affect verification',async()=>{
+  const {run}=fixture('sorted-access')
+  assert.equal((await run()).complete,true)
+})
+test('reconcile committed access after response loss using reads only',async()=>{
+  const {run,s}=fixture('lost-access')
+  await assert.rejects(run())
+  const previous=s.history.at(-1)
+  assert.equal(previous.pending,'access')
+  const writes=s.writes.length
+  s.access.statements.reverse()
+  const retry=()=>run({previous,configurationToken:assert.fail,consent:assert.fail,fetchSlack:assert.fail})
+  const intact=structuredClone(s.access)
+  s.access.statements[0].paths.push('/extra')
+  await assert.rejects(retry())
+  s.access=structuredClone(intact)
+  s.access.statements[0]=s.access.statements[1]
+  await assert.rejects(retry())
+  s.access=structuredClone(intact)
+  s.access.statements.pop()
+  await assert.rejects(retry())
+  s.access=intact
+  assert.equal((await retry()).complete,true)
+  assert.equal(s.writes.length,writes)
 })

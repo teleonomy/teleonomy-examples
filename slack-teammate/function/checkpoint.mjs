@@ -15,13 +15,13 @@ function snapshot(path) {
 export function recovery(state,plan) {
   requireState(state?.schema===1 && state.origin===plan.origin && state.name===plan.name &&
     state.project===plan.project && state.agent===plan.agent && state.team===plan.team &&
-    state.harness===plan.harness && state.pending==='oauth-consent' &&
+    state.harness===plan.harness && ['oauth-consent','access'].includes(state.pending) &&
     Object.keys(state).every(k=>['project','agent','team','origin','name','schema','machine','function','appId',
       'slack','verification','control','harness','pending'].includes(k)) &&
     /^A[A-Z0-9]+$/.test(state.appId) && [state.slack,state.verification,state.control].every(id=>/^con_[a-z0-9]+$/.test(id)) &&
     state.function?.startsWith('projects/'+plan.project+'/functions/') && /^fn_[a-z0-9]+$/.test(state.function.split('/')[3]) &&
     state.function.split('/').length===4, 'Inspect existing installation. No operation was replayed.')
-  return 'verify-consent'
+  return state.pending==='access'?'verify-access':'verify-consent'
 }
 
 // Readers never discard a pending write or reclaim a lock by age.

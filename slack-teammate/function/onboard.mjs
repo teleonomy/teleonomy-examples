@@ -93,8 +93,9 @@ export async function onboard(sdk, options, {
     check(machines.length===1)
     const machine=short(machines[0].name,parent+'/machines/',/^mch_[a-z0-9]+$/)
     const access=await sdk.identities.getAccess(project,agent)
-    const [rule]=access.statements??[]
-    check(access.name===owner+'/access' && access.etag && access.statements?.length===1 &&
+    const reconcile=mode==='verify-access'
+    const rule=reconcile ? access.statements?.find(x=>x.credential===credentials+saved.control) : access.statements?.[0]
+    check(access.name===owner+'/access' && access.etag && access.statements?.length===(reconcile?3:1) && rule &&
       rule.action==='ACTION_USE' && rule.effect==='EFFECT_ALLOW' &&
       !rule.paths?.length && !rule.methods?.length && !rule.tools?.length)
     const control=short(rule.credential,credentials,/^con_[a-z0-9]+$/)
@@ -111,13 +112,13 @@ export async function onboard(sdk, options, {
       for (const [role,auth] of [['slack','oauth'],['verification','signing_secret']]) {
         const meta=await c.get(project,saved[role])
         if(role==='slack' && mode==='verify-consent' && String(meta.version??0)==='0')reopenConsent=true
-        check(meta.provider===(role==='slack'?'slack':'webhook') &&
+        check(!meta.disconnectTime && meta.provider===(role==='slack'?'slack':'webhook') &&
           (role==='slack'||/^[1-9][0-9]*$/.test(meta.version)) &&
           meta.name===credentials+saved[role] && meta.auth===auth && !meta.disconnectTime &&
           meta.displayName==='Teammate '+saved.appId+' '+role)
       }
     }
-    await installAgent(sdk,{project,agent},{preflightOnly:true})
+    await installAgent(sdk,{project,agent},{preflightOnly:true,verifyOnly:reconcile})
     const seal=mode==='fresh'?await brokerSealer(await c.getEncryptionKey()):null
 
     if(mode==='fresh'){
@@ -194,23 +195,31 @@ export async function onboard(sdk, options, {
       const item=await c.get(project,bot)
       check(item.name===credentials+bot && item.provider==='slack' && !item.disconnectTime)
       if(/^[1-9][0-9]*$/.test(item.version))break
-      check(i<119)
+      check(!reconcile && i<119)
       await wait(5000)
     }
     await verifyClient(bot)
     check((await verify()).state==='STATE_ACTIVE' && (await owned()).length===1 &&
       (await sdk.identities.getAccess(project,agent)).etag===access.etag)
     stage='agent-config'
-    await installAgent(sdk,cfg,{record:mark})
+    await installAgent(sdk,cfg,{record:mark,verifyOnly:reconcile})
     const latest=await sdk.identities.getAccess(project,agent)
     check(latest.etag===access.etag && (await owned()).length===1 && (await verify()).state==='STATE_ACTIVE')
-    await start('access')
+    if(!reconcile) await start('access')
     const allow=(method,paths)=>({credential:credentials+bot,action:'ACTION_USE',effect:'EFFECT_ALLOW',methods:[method],paths})
     const statements=[rule,allow('POST',plan.paths),allow('GET',[plan.history])]
-    const changed=await sdk.identities.updateAccess(project,agent,{etag:access.etag,statements},{updateMask:'statements'})
+    const changed=reconcile ? access : await sdk.identities.updateAccess(project,agent,{etag:access.etag,statements},{updateMask:'statements'})
     const after=await sdk.identities.getAccess(project,agent)
-    const normalize=ss=>ss.map(({methods=[],paths=[],tools=[],...rest})=>({...rest,methods,paths:[...paths].sort(),tools}))
-    check(after.etag && after.etag===changed.etag && isDeepStrictEqual(normalize(statements),normalize(after.statements)))
+    // The service orders these three distinct allow rules by credential.
+    // Match each exactly once, retaining every field and rejecting extras.
+    const normalize=({methods=[],paths=[],tools=[],...rest})=>({...rest,methods,paths:[...paths].sort(),tools})
+    const remaining=after.statements.map(normalize)
+    check(after.name===access.name && after.etag && after.etag===changed.etag && remaining.length===statements.length)
+    for(const expectedRule of statements){
+      const index=remaining.findIndex(actual=>isDeepStrictEqual(actual,normalize(expectedRule)))
+      check(index>=0)
+      remaining.splice(index,1)
+    }
     await mark({complete:true,pending:null,accessEtag:after.etag,version:fn.version,
       sourceSha256:createHash('sha256').update(fn.source).digest('hex')})
     return {...saved}
