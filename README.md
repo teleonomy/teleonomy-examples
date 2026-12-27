@@ -5,7 +5,8 @@ Working examples for [Teleonomy](https://teleonomy.com/?utm_source=github&utm_me
 | Example | What it shows |
 |---|---|
 | [claude-code-always-on](claude-code-always-on) | Give Claude Code a task on a machine, close your computer, and read the result later |
-| [slack-teammate](slack-teammate) | Answer mentions, direct messages and thread replies with a managed agent over Slack Socket Mode |
+| [Slack Teammate on Functions](slack-teammate/function) | Install a signed HTTP webhook, continue threads in Sessions and reply through Broker |
+| [Slack Socket Mode sample](slack-teammate) | Answer mentions, direct messages and thread replies with a managed agent over Slack Socket Mode |
 | [machine-per-user](machine-per-user) | Preview, create, reuse and remove a machine through the TypeScript SDK |
 | [agent-prompts](agent-prompts) | Run a code review or create meeting notes in a managed agent session |
 

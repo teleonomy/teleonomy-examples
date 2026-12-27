@@ -40,7 +40,7 @@ Solid lines show resource parents. Dotted lines show references. The Machine run
 
 1. Preview the project, existing Machine, execution identities, configuration changes, subscriptions, scopes, credential use and costs. Validate public API and runtime capabilities before creating anything.
 2. Use a Slack App Configuration Token only during setup to manage the manifest. Register the signing secret for Broker verification. Bind the Bot credential through OAuth. Keep secrets out of logs, source, checkpoints and Run results.
-3. Configure instructions and pin the minutes and standup skill revisions. Review changes affecting other conversations. Deploy the Function with a verified webhook. Point the app at its URI, complete consent and verify the installed scopes. Keep normal delivery disabled until ready.
+3. Deploy the Function with a verified webhook. Point the app at its URI and complete consent. Verify the configured OAuth scopes. Configure instructions and pin the minutes and standup skill revisions. Invite the app to channels after setup completes.
 4. Apply the approved credential access automatically. Restrict Bot operations to posting, enabled activity indicators and authorized thread history. Use the project's Teleonomy credential for Session calls. Verify each operation separately.
 5. Record resource names, ownership, versions and source hash. Resume safely after cancellation. Reconcile uncertain creates before retrying. An identical setup must create no duplicates.
 
@@ -67,7 +67,7 @@ sequenceDiagram
 ```
 
 - Verify signatures before invoking the adapter. Answer URL verification without starting a Session. Ignore bot echoes, edits and unaddressed starts.
-- Key conversations by workspace, bot, channel and root timestamp. Deduplicate app_mention and message deliveries by logical message ID. Ignore unknown threads before storing text, fetching history or sending input.
+- Key conversations by workspace, app, channel and root timestamp. Deduplicate app_mention and message deliveries by logical message ID. Ignore unknown threads before storing text, fetching history or sending input.
 - For a first mention inside an existing thread, use only authorized earlier replies from the same thread. Treat quoted context as untrusted. Distinguish attachment metadata from file contents.
 - Accept unmentioned follow-ups for known or pending conversations. Serialize initial sends. Persist the first Session name before submitting queued follow-ups. Never switch to a new Session silently.
 - Persist pending work and the next wakeup before acknowledgment. Bound state usage. Reject overflow before acknowledging. Reuse request IDs on retries. Back off while a Turn is running.

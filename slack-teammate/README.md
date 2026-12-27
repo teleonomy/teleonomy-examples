@@ -1,5 +1,9 @@
 # Slack Teammate
 
+Use the [HTTP Function template](function/) for hosted delivery. The Socket Mode sample below runs on your own computer.
+
+## Socket Mode
+
 Mention **@Teammate** in an allowed public channel or send a direct message.
 Follow up inside that thread without mentioning the bot again. Each root message
 starts a separate Teleonomy session. For example, try the following exchange.
