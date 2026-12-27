@@ -1,0 +1,14 @@
+{
+  "project": "prj_demo",
+  "agent": "prn_agent",
+  "runner": "prn_agent",
+  "machine": "mch_demo",
+  "slack": "con_bot",
+  "verification": "con_signing",
+  "appId": "ADEMO",
+  "control": "con_api",
+  "team": "T1",
+  "harness": "codex",
+  "activity": true,
+  "markdown": true
+}

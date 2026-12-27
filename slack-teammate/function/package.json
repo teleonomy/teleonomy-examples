@@ -1,0 +1,18 @@
+{
+  "name": "slack-teammate-http",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@teleonomy/sdk": "0.1.1",
+    "@hpke/core": "1.10.1",
+    "@hpke/dhkem-x25519": "1.8.1"
+  },
+  "scripts": {
+    "test": "node --test *.test.mjs test.mjs",
+    "setup": "node create-app.mjs install",
+    "plan": "node create-app.mjs plan"
+  }
+}
