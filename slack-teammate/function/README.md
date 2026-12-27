@@ -31,7 +31,7 @@ Invite the app to a private test channel. Mention it with a simple calculation. 
 
 ## Recovery
 
-Cancelling before token entry leaves no checkpoint. Re-run the same command after interrupted OAuth consent. Setup validates recorded resources before resuming. An incomplete create, changed source, unknown checkpoint or completed install stops automatic replay. Keep the checkpoint and inspect the recorded resources before taking action. A lost Slack response can mean a post succeeded. Check the thread and Runs before reconciling the blocked conversation.
+Cancelling before token entry leaves no checkpoint. Re-run the same command after interrupted OAuth consent. Setup validates recorded resources before resuming. If the checkpoint shows pending access, rerun the same command to verify the existing installation. This check only reads remote resources and marks the local installation complete when all expected rules match. Missing or changed rules stop verification without repeating the update. An incomplete create, changed source, unknown checkpoint or completed install stops automatic replay. Keep the checkpoint and inspect the recorded resources before taking action. A lost Slack response can mean a post succeeded. Check the thread and Runs before reconciling the blocked conversation.
 
 For removal, stop event delivery for the created app, reconcile outstanding work, delete its Function, then remove only its two Bot rules and new credentials. Preserve the Teleonomy API rule. Restore the original Identity configuration and remove only unreferenced skills created for this installation. Uninstall the created Slack app. Check for intervening changes first.
 
